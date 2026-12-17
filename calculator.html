@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Calculator</title>
+<style>
+  body { display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: #3b424c; }
+  .calc { width: 320px; background: white; border-radius: 10px; overflow: hidden; }
+  #display { background: #2b2d2d; color: white; font: 36px sans-serif; text-align: right; padding: 30px 20px; overflow-x: auto; }
+  #keys { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 65px; gap: 8px; padding: 8px; }
+  button { border: none; border-radius: 4px; background: #e0e0e0; font-size: 20px; cursor: pointer; }
+  button:active { opacity: 0.6; }
+  .op { background: #808080; color: white; }
+  .equal { background: #383435; color: white; grid-row: span 3; }
+  .back { background: #bcd5ce; }
+  .clear { background: #7a5c59; color: white; }
+</style>
+</head>
+<body>
+<div class="calc">
+  <div id="display">0.</div>
+  <div id="keys"></div>
+</div>
+
+<script>
+  // Variables
+  let current = "";
+  let previous = null;
+  let operator = null;
+
+  const display = document.getElementById("display");
+  const keys = document.getElementById("keys");
+  const buttons = ["+", "-", "×", "÷", "7", "8", "9", "=", "4", "5", "6",
+                   "1", "2", "3", ".", "0", "⌫", "C"];
+
+  // Loop: create all the buttons
+  for (let i = 0; i < buttons.length; i++) {
+    const value = buttons[i];
+    const btn = document.createElement("button");
+    btn.textContent = value;
+
+    if ("+-×÷".includes(value)) btn.className = "op";
+    else if (value === "=") btn.className = "equal";
+    else if (value === "⌫") btn.className = "back";
+    else if (value === "C") btn.className = "clear";
+
+    btn.onclick = function () { press(value); };
+    keys.appendChild(btn);
+  }
+
+  // Decide what each button does
+  function press(value) {
+    if (value === "C") {
+      current = "";
+      previous = null;
+      operator = null;
+      show("0.");
+    } else if (value === "⌫") {
+      current = current.slice(0, -1);
+      show(current || "0.");
+    } else if (value === "=") {
+      calculate();
+    } else if ("+-×÷".includes(value)) {
+      chooseOperator(value);
+    } else {
+      addDigit(value);
+    }
+  }
+
+  function addDigit(digit) {
+    if (digit === "." && current.includes(".")) return;
+    if (digit === "." && current === "") current = "0";
+    current += digit;
+    show(current);
+  }
+
+  function chooseOperator(op) {
+    if (current !== "") {
+      if (operator !== null) calculate();   // allows 2 + 3 + 4
+      if (current !== "") previous = Number(current);
+      current = "";
+    }
+    if (previous !== null) operator = op;
+  }
+
+  function calculate() {
+    if (operator === null || current === "") return;
+
+    const second = Number(current);
+    let result;
+
+    if (operator === "+") result = previous + second;
+    else if (operator === "-") result = previous - second;
+    else if (operator === "×") result = previous * second;
+    else if (second !== 0) result = previous / second;
+    else {
+      current = "";
+      previous = null;
+      operator = null;
+      show("Cannot divide by 0");
+      return;
+    }
+
+    current = String(Number(result.toFixed(10)));  // avoids 0.30000000000000004
+    previous = null;
+    operator = null;
+    show(current);
+  }
+
+  function show(text) {
+    display.textContent = text;
+  }
+</script>
+</body>
+</html>
